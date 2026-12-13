@@ -298,6 +298,7 @@ function navItems() {
 
 function renderShell() {
   const u = ME.user;
+  const avatarInitials = u.name.trim().split(/\s+/).slice(0, 2).map((part) => Array.from(part)[0] || '').join('').toUpperCase() || 'U';
   $('#root').innerHTML = `
   <div class="app" id="app">
     <aside class="sidebar" id="sidebarNav">
@@ -315,7 +316,7 @@ function renderShell() {
         <span class="sim-badge" id="simBadge" title="Demo clock acceleration for simulated labels"></span>
         <span class="live" id="live"><i></i>Live</span>
         ${!isAdmin() ? `<a class="bell" href="#/alerts" title="Alerts">${ic('bell')}<span class="dot hidden" id="bellDot"></span></a>` : ''}
-        <div class="user-chip"><span class="avatar">${esc(u.name[0])}</span><div class="who"><b>${esc(u.name)}</b><br><small>${ROLE_LABEL[u.role]}</small></div></div>
+        <div class="user-chip"><span class="avatar" role="img" aria-label="${esc(u.name)}" title="${esc(u.name)}">${esc(avatarInitials)}</span><div class="who"><b>${esc(u.name)}</b><br><small>${ROLE_LABEL[u.role]}</small></div></div>
         <button class="btn ghost sm" id="logoutBtn" title="Sign out">${ic('logout')}</button>
       </header>
       <main id="view"></main>
