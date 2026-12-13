@@ -1,0 +1,19 @@
+{
+  "name": "cargex-mvp",
+  "version": "0.9.0",
+  "private": true,
+  "description": "CARGEX: disposable intelligent cargo tracking label platform (MVP demo)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "reset": "node server.js --reset",
+    "device": "node tools/device-emulator.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "pg": "^8.23.1"
+  }
+}
