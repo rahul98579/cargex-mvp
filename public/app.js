@@ -299,6 +299,7 @@ function navItems() {
 function renderShell() {
   const u = ME.user;
   const avatarInitials = u.name.trim().split(/\s+/).slice(0, 2).map((part) => Array.from(part)[0] || '').join('').toUpperCase() || 'U';
+  const profileOrg = ME.org ? ME.org.name : 'BEACON Technology & Innovation';
   $('#root').innerHTML = `
   <div class="app" id="app">
     <aside class="sidebar" id="sidebarNav">
@@ -316,7 +317,24 @@ function renderShell() {
         <span class="sim-badge" id="simBadge" title="Demo clock acceleration for simulated labels"></span>
         <span class="live" id="live"><i></i>Live</span>
         ${!isAdmin() ? `<a class="bell" href="#/alerts" title="Alerts">${ic('bell')}<span class="dot hidden" id="bellDot"></span></a>` : ''}
-        <div class="user-chip"><span class="avatar" role="img" aria-label="${esc(u.name)}" title="${esc(u.name)}">${esc(avatarInitials)}</span><div class="who"><b>${esc(u.name)}</b><br><small>${ROLE_LABEL[u.role]}</small></div></div>
+        <div class="user-menu">
+          <button class="user-chip" id="profileButton" type="button" aria-label="Open profile for ${esc(u.name)}" aria-haspopup="dialog" aria-controls="profilePopover" aria-expanded="false">
+            <span class="avatar" aria-hidden="true">${esc(avatarInitials)}</span>
+            <span class="who"><b>${esc(u.name)}</b><br><small>${ROLE_LABEL[u.role]}</small></span>
+          </button>
+          <section class="profile-popover" id="profilePopover" role="dialog" aria-labelledby="profileName" hidden>
+            <div class="profile-popover-head">
+              <span class="avatar" aria-hidden="true">${esc(avatarInitials)}</span>
+              <div><h2 id="profileName">${esc(u.name)}</h2><span class="role">${esc(ROLE_LABEL[u.role])}</span></div>
+            </div>
+            <dl class="profile-details">
+              <div><dt>Email</dt><dd>${esc(u.email)}</dd></div>
+              <div><dt>Role</dt><dd>${esc(ROLE_LABEL[u.role])}</dd></div>
+              <div><dt>Organisation</dt><dd>${esc(profileOrg)}</dd></div>
+              ${ME.org ? `<div><dt>Plan</dt><dd>${esc(ME.org.planInfo.name)}</dd></div>` : ''}
+            </dl>
+          </section>
+        </div>
         <button class="btn ghost sm" id="logoutBtn" title="Sign out">${ic('logout')}</button>
       </header>
       <main id="view"></main>
@@ -325,6 +343,16 @@ function renderShell() {
   $('#logoutBtn').onclick = () => logout();
   const app = $('#app');
   const menuButton = $('#menuBtn');
+  const profileButton = $('#profileButton');
+  const profilePopover = $('#profilePopover');
+  const setProfileOpen = (open) => {
+    profilePopover.hidden = !open;
+    profileButton.setAttribute('aria-expanded', String(open));
+  };
+  profileButton.onclick = () => setProfileOpen(profilePopover.hidden);
+  app.addEventListener('click', (event) => {
+    if (!profileButton.contains(event.target) && !profilePopover.contains(event.target)) setProfileOpen(false);
+  });
   const setNavOpen = (open) => {
     app.classList.toggle('nav-open', open);
     menuButton.setAttribute('aria-expanded', String(open));
@@ -334,6 +362,12 @@ function renderShell() {
   menuButton.onclick = () => setNavOpen(!app.classList.contains('nav-open'));
   $('#navBackdrop').onclick = () => setNavOpen(false);
   app.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !profilePopover.hidden) {
+      event.preventDefault();
+      setProfileOpen(false);
+      profileButton.focus();
+      return;
+    }
     if (event.key === 'Escape' && app.classList.contains('nav-open')) {
       event.preventDefault();
       setNavOpen(false);
