@@ -300,14 +300,15 @@ function renderShell() {
   const u = ME.user;
   $('#root').innerHTML = `
   <div class="app" id="app">
-    <aside class="sidebar">
+    <aside class="sidebar" id="sidebarNav">
       <div class="brand"><img src="/logo.svg" alt=""><div><b>CARGEX</b><small>${isAdmin() ? 'BEACON Console' : 'Cargo tracking'}</small></div></div>
       <nav class="nav">${navItems().map((n) => n.length === 1 ? `<div class="nav-group">${n[0]}</div>` : `<a href="#/${n[0]}" data-r="${n[0]}">${ic(n[2])}<span>${n[1]}</span>${n[0] === 'alerts' ? '<span class="count hidden" id="navCount"></span>' : ''}</a>`).join('')}</nav>
       <div class="side-foot">MVP demo build v0.9<br>Telemetry: simulated labels + device API</div>
     </aside>
+    <button class="nav-backdrop" id="navBackdrop" type="button" aria-label="Close navigation"></button>
     <div class="main">
       <header class="topbar">
-        <button class="menu-btn" id="menuBtn" aria-label="Menu">${ic('menu')}</button>
+        <button class="menu-btn" id="menuBtn" aria-label="Menu" aria-controls="sidebarNav" aria-expanded="false">${ic('menu')}</button>
         <div class="org-name"><div class="org">${esc(ME.org ? ME.org.name : 'BEACON Technology & Innovation')}</div></div>
         ${ME.org ? `<span class="role">${esc(ME.org.planInfo.name)} plan</span>` : ''}
         <div class="spacer"></div>
@@ -321,8 +322,23 @@ function renderShell() {
     </div>
   </div>`;
   $('#logoutBtn').onclick = () => logout();
-  $('#menuBtn').onclick = () => $('#app').classList.toggle('nav-open');
-  $$('.nav a').forEach((a) => a.addEventListener('click', () => $('#app').classList.remove('nav-open')));
+  const app = $('#app');
+  const menuButton = $('#menuBtn');
+  const setNavOpen = (open) => {
+    app.classList.toggle('nav-open', open);
+    menuButton.setAttribute('aria-expanded', String(open));
+    if (open) $('.nav a')?.focus();
+    else if (menuButton.offsetParent) menuButton.focus();
+  };
+  menuButton.onclick = () => setNavOpen(!app.classList.contains('nav-open'));
+  $('#navBackdrop').onclick = () => setNavOpen(false);
+  app.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && app.classList.contains('nav-open')) {
+      event.preventDefault();
+      setNavOpen(false);
+    }
+  });
+  $$('.nav a').forEach((a) => a.addEventListener('click', () => setNavOpen(false)));
   updateSimBadge();
 }
 function updateSimBadge() {
