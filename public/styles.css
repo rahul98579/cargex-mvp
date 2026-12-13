@@ -468,7 +468,16 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   }
   .app.nav-open .nav-backdrop { display: block; }
   .menu-btn { display: inline-flex; background: none; border: 0; padding: 6px; cursor: pointer; color: var(--text); }
-  .topbar { padding: 0 16px; }
+  .topbar {
+    position: static;
+    flex: 0 0 60px;
+    padding: 0 16px;
+    background: rgba(225,237,250,.96);
+    border-bottom-color: rgba(255,255,255,.88);
+    box-shadow: 0 8px 18px rgba(20,44,74,.12);
+    -webkit-backdrop-filter: blur(16px) saturate(150%);
+    backdrop-filter: blur(16px) saturate(150%);
+  }
   .topbar .who, .topbar .org-name, .topbar .role, .sim-badge { display: none; }
   #view { padding: 16px; }
   .g-2 { grid-template-columns: 1fr; }
